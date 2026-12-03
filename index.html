@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="color-scheme" content="light dark">
+<title>Genjutsu Launcher</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1b1b1f;--mute:#6b6b76;--line:#e2e0da;--accent:#5b3df5;--ai:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0f0f12;--card:#18181d;--ink:#f1f0f5;--mute:#9a9aa8;--line:#2a2a33;--accent:#8b74ff;--ai:#0f0f12}}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom))}
+h1{font-size:1.5rem;margin:0 0 4px}.sub{color:var(--mute);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{font-size:1rem;margin:0 0 8px}.n{color:var(--mute);font-size:.85rem}
+input{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;margin:6px 0}
+button{font:inherit;border:0;border-radius:10px;padding:12px 18px;cursor:pointer;background:var(--accent);color:var(--ai);font-weight:600;width:100%;margin-top:6px}
+button.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+iframe{width:100%;height:80vh;border:1px solid var(--line);border-radius:12px;margin-top:12px;display:none;background:#fff}
+</style></head><body><main>
+<h1>Genjutsu Launcher</h1>
+<p class="sub">Two taps to start the free GPU, then use the swap tool right here.</p>
+
+<div class="card"><h2>Step 1 &middot; Start the GPU</h2>
+<div class="n">Your GitHub repo that holds <b>genjutsu_colab_oneclick.ipynb</b> (one-time setup, see README):</div>
+<input id="repo" placeholder="your-username/your-repo" autocapitalize="off" autocorrect="off">
+<button id="colab">Open in Colab</button>
+<div class="n" style="margin-top:8px">In Colab: tap the &#9654; play button on the single cell. First run installs everything (long). It ends by printing a <b>gradio.live</b> link.</div></div>
+
+<div class="card"><h2>Step 2 &middot; Use the tool</h2>
+<input id="link" placeholder="https://xxxxx.gradio.live" inputmode="url" autocapitalize="off">
+<button id="open">Open swap tool here</button>
+<button class="g" id="tab">Open in a new tab instead</button>
+<iframe id="frame" allow="clipboard-write"></iframe></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),ls=localStorage;
+$("repo").value=ls.getItem("repo")||"";$("link").value=ls.getItem("link")||"";
+$("colab").onclick=()=>{const r=$("repo").value.trim().replace(/^\/+|\/+$/g,"");
+  if(!/^[\w.-]+\/[\w.-]+$/.test(r))return alert("Enter it as username/repo");
+  ls.setItem("repo",r);
+  window.open(`https://colab.research.google.com/github/${r}/blob/main/genjutsu_colab_oneclick.ipynb`,"_blank");};
+function clean(){let u=$("link").value.trim();if(!/^https:\/\/[\w.-]+\.gradio\.live\/?$/.test(u)){alert("Paste the gradio.live link from Colab");return null}ls.setItem("link",u);return u}
+$("open").onclick=()=>{const u=clean();if(!u)return;const f=$("frame");f.src=u;f.style.display="block";f.scrollIntoView({behavior:"smooth"})};
+$("tab").onclick=()=>{const u=clean();if(u)window.open(u,"_blank")};
+</script></body></html>
